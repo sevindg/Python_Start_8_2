@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задание №2. Завершаем проект «Город» — Урок 8</title>
+<style>
+:root{
+  --bg:#eef3f9; --card:#fff; --ink:#1e2a45; --muted:#7a869f; --line:#e3e9f2;
+  --green:#12b886; --green-d:#0c9a70; --green-l:#e6f8f1;
+  --yellow:#ffc53d; --yellow-l:#fff6dc; --purple:#7c4dff; --purple-l:#f1ebff;
+  --red:#f03e3e; --red-l:#fff0f0; --blue:#3b82f6; --blue-l:#eaf2ff;
+  --code-size:15px; --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 2px 0 rgba(30,42,69,.04),0 8px 24px rgba(30,42,69,.06)}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#20c997,#0ca678);display:grid;place-items:center;box-shadow:0 4px 12px rgba(18,184,134,.35)}
+.brand-title{font-weight:900;font-size:20.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--green-d);background:var(--green-l);border:1px solid #b2ecd9;padding:3px 8px;border-radius:999px}
+.brand-sub{font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;background:#f3f5fa;border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;color:#5b6784}
+.tabs button.on{background:var(--yellow);color:#3a2a00;box-shadow:0 2px 6px rgba(255,197,61,.5)}
+.stats{display:flex;align-items:center;gap:8px}
+.xp{background:var(--yellow-l);border:1px solid #ffe08a;color:#8a5a00;font-weight:900;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.pill{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:12px;font-weight:800;font-size:14px;color:var(--ink)}
+.pill:hover{background:#f7f9fc}
+.ico{width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:16px;display:grid;place-items:center}
+.ico:hover{background:#f7f9fc}
+main{max-width:1400px;margin:0 auto;padding:18px 20px 40px}
+.hidden{display:none!important}
+
+/* ---------- quiz ---------- */
+.quiz{overflow:hidden}
+.q-head{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.q-num{width:40px;height:40px;border-radius:12px;background:var(--yellow-l);border:1px solid #ffe08a;color:#8a5a00;font-weight:900;display:grid;place-items:center;font-size:18px}
+.q-label{font-weight:900;font-size:13px;letter-spacing:.05em}
+.q-score{font-size:13px;color:var(--green-d);font-weight:700}
+.q-dots{display:flex;gap:6px;margin:0 auto}
+.q-dots i{width:22px;height:7px;border-radius:9px;background:#e4e9f2}
+.q-dots i.cur{background:var(--yellow)} .q-dots i.ok{background:var(--green)} .q-dots i.bad{background:#ff8787}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;color:#5b6784;font-size:13px}
+.ghost:hover{background:#f7f9fc}
+.q-body{display:grid;grid-template-columns:1.1fr 1fr;min-height:430px}
+.q-left{padding:26px 26px 30px}
+.q-right{background:#f8fafd;border-left:1px solid var(--line);padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.topic{background:var(--green-l);border:1px solid #b2ecd9;color:var(--green-d);font-weight:800;padding:4px 10px;border-radius:999px}
+.q-left h2{font-size:27px;margin:20px 0;line-height:1.25}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;font-size:15.5px;font-weight:700;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:#b9c6dc;transform:translateY(-1px)}
+.opt .let{flex:none;width:26px;height:26px;border-radius:50%;background:#eef2f8;color:#5b6784;display:grid;place-items:center;font-size:12px;font-weight:900}
+.opt code,.q-right code,.dr-body code,.fb code,.selfcheck code{font-family:'JetBrains Mono',Consolas,monospace;background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.92em}
+.opt.ok{border-color:var(--green);background:var(--green-l)} .opt.ok .let{background:var(--green);color:#fff}
+.opt.bad{border-color:#ff8787;background:var(--red-l)} .opt.bad .let{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.q-right h3{margin:12px 0 6px;font-size:20px}
+.q-right p{margin:0 0 16px;color:#4b5774;line-height:1.5;max-width:380px}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:900;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.btn:active{transform:translateY(1px)}
+.btn.green{background:linear-gradient(180deg,#20c997,#0ca678);color:#fff;box-shadow:0 4px 0 #087f5b}
+.btn.green:hover{filter:brightness(1.05)}
+.btn.white{background:#fff;color:var(--blue);border:2px solid #cfe0ff}
+.btn.white:hover{background:var(--blue-l)}
+.btn:disabled{opacity:.6;cursor:wait}
+.mascot{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.finish{padding:40px 26px;text-align:center}
+.finish h2{font-size:30px;margin:12px 0 6px}
+.finish .big{font-size:56px;font-weight:900;color:var(--green-d);margin:8px 0}
+
+/* ---------- project bar ---------- */
+.m-bar{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:14px;flex-wrap:wrap}
+.taskbtn{border:1px solid #cfe0ff;background:var(--blue-l);color:#1d4ed8;font-weight:800;border-radius:12px;padding:11px 16px;font-size:14.5px;white-space:nowrap}
+.taskbtn:hover{background:#dce9ff}
+.m-title{flex:1;min-width:220px}
+.m-title b{font-size:17px}
+.m-goal{font-size:13.5px;color:#4b5774;margin-top:2px}
+.m-goal span:first-child{color:var(--green-d);font-weight:800}
+.m-tip{display:flex;align-items:center;gap:10px;background:var(--green-l);border:1px solid #b2ecd9;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;max-width:430px}
+
+/* ---------- workspace ---------- */
+.work{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.ed-card,.out-card{display:flex;flex-direction:column;overflow:hidden;min-height:600px}
+.ed-top,.cv-top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:52px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff6b6b}.dots i:nth-child(2){background:#ffd43b}.dots i:nth-child(3){background:#51cf66}
+.file{font-family:'JetBrains Mono',Consolas,monospace;font-weight:600;font-size:13px;background:var(--green-l);color:var(--green-d);padding:5px 10px;border-radius:9px}
+.sp{flex:1}
+.small{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12.5px;color:#4b5774}
+.small:hover{background:#f7f9fc}
+.small.on{background:var(--green-l);border-color:#b2ecd9;color:var(--green-d)}
+.helpers{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:12.5px}
+.hchip{font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;border:1px solid;border-radius:8px;padding:3px 8px;background:#fff;font-weight:600}
+.hchip:nth-child(4n+2){color:#0c9a70;border-color:#b2ecd9;background:#f0fbf7}
+.hchip:nth-child(4n+3){color:#b07800;border-color:#ffe08a;background:#fffaeb}
+.hchip:nth-child(4n){color:#1d6fd8;border-color:#cfe0ff;background:#f3f8ff}
+.hchip:nth-child(4n+1){color:#7c3aed;border-color:#ddd0ff;background:#f8f5ff}
+.hchip:hover{filter:brightness(.96)}
+.editor{position:relative;display:flex;flex:1;min-height:440px;background:#fbfcfe}
+.gutter{flex:none;width:46px;padding:14px 8px 14px 0;text-align:right;font-family:'JetBrains Mono',Consolas,monospace;font-size:var(--code-size);line-height:1.65;color:#aab4c6;background:#f4f7fb;border-right:1px solid var(--line);overflow:hidden;white-space:pre;user-select:none}
+.gutter .e{color:#fff;background:var(--red);border-radius:0 6px 6px 0;display:inline-block;width:100%;padding-right:2px}
+.code-wrap{position:relative;flex:1;min-width:0}
+.code-wrap pre,.code-wrap textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font-family:'JetBrains Mono',Consolas,monospace;font-size:var(--code-size);line-height:1.65;white-space:pre;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.code-wrap pre{overflow:hidden;color:#1e2a45;pointer-events:none}
+.code-wrap textarea{background:transparent;color:transparent;caret-color:#1e2a45;resize:none;outline:none;overflow:auto}
+.code-wrap textarea::selection{background:rgba(18,184,134,.22)}
+.t-kw{color:#c2255c;font-weight:600}.t-str{color:#e67700}.t-num{color:#1c7ed6}.t-com{color:#94a0b8;font-style:italic}.t-fn{color:#0c9a70;font-weight:600}.t-call{color:#7048e8}
+.errline{display:inline-block;min-width:100%;background:#ffe3e3;vertical-align:top}
+.ed-foot{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;font-size:11px}
+
+/* ---------- right panel ---------- */
+.stage-wrap{position:relative;background:#ffffff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:320px;overflow:hidden}
+#turtleCanvas{display:block;width:100%;max-width:560px;height:auto;aspect-ratio:560/320;background:#fff}
+.stage-badge{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800;color:#5b6784;pointer-events:none}
+.stage-axis-hint{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted);pointer-events:none}
+
+.console{flex:1;padding:12px 14px;min-height:170px;max-height:560px;overflow:auto;font-size:14px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+.c-line{font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;white-space:pre-wrap;word-break:break-word;margin:2px 0}
+.c-info{color:var(--muted);font-family:inherit;font-size:13.5px}
+.c-ok{color:var(--green-d);font-family:inherit;font-weight:800}
+.c-err{background:var(--red-l);border:1px solid #ffc9c9;border-radius:12px;padding:10px 12px;margin:4px 0;font-family:inherit}
+.c-err b{color:var(--red)}
+.placeholder{display:flex;align-items:center;gap:14px;color:#4b5774;font-weight:700;font-size:13.5px}
+.selfcheck{background:var(--blue-l);border:1px solid #cfe0ff;border-radius:14px;padding:12px 14px;margin:6px 0;font-size:14px}
+.fb{display:flex;gap:14px;align-items:flex-start;border-radius:14px;padding:14px;margin:6px 0}
+.fb.good{background:var(--green-l);border:1px solid #96e2c7}
+.fb h4{margin:0 0 4px;font-size:16.5px}
+.fb p{margin:0 0 8px;line-height:1.45}
+.fb .btn{padding:10px 16px;font-size:14px;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;padding:12px 14px;background:#fff}
+.actions .btn{padding:14px 10px}
+
+/* ---------- drawer & checklist ---------- */
+.side-tab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:15;writing-mode:vertical-rl;rotate:180deg;background:var(--green-d);color:#fff;border:0;border-radius:0 12px 12px 0;padding:14px 8px;font-weight:900;letter-spacing:.12em;font-size:12px;box-shadow:0 4px 14px rgba(12,154,112,.4)}
+.dr-bg{position:fixed;inset:0;background:rgba(20,30,50,.35);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.dr-bg.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(520px,95vw);background:#fff;z-index:41;transform:translateX(-102%);transition:.25s;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.15)}
+.drawer.on{transform:none}
+.dr-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-head b{font-size:18px;flex:1}
+.dr-body{padding:16px 18px 32px;overflow:auto;line-height:1.5}
+.dr-body h4{margin:18px 0 10px;font-size:15px}
+.story{background:var(--green-l);border:1px solid #b2ecd9;border-radius:14px;padding:12px 14px;margin:0}
+
+.chk-list{display:flex;flex-direction:column;gap:10px}
+.chk-item{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfcfe;transition:.15s}
+.chk-item.done{border-color:#96e2c7;background:var(--green-l)}
+.chk-label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:800;font-size:14.5px;color:var(--ink)}
+.chk-label input{width:19px;height:19px;margin-top:2px;accent-color:var(--green);cursor:pointer;flex:none}
+.chk-desc{font-size:13px;color:#55617a;margin:4px 0 0 29px;font-weight:600}
+.chk-hint{margin:8px 0 0 29px}
+.chk-hint summary{font-size:12.5px;font-weight:800;color:#8a5a00;cursor:pointer;display:inline-block;background:var(--yellow-l);border:1px solid #ffe08a;padding:3px 10px;border-radius:8px;list-style:none}
+.chk-hint summary::-webkit-details-marker{display:none}
+.chk-hint pre{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#1e2a45;color:#e8f5ff;font-family:'JetBrains Mono',Consolas,monospace;font-size:12.5px;line-height:1.5;overflow-x:auto;white-space:pre}
+.chk-hint .hint-txt{margin:6px 0 0;font-size:13px;color:#4b5774}
+
+.cheat{width:100%;border-collapse:collapse;font-size:13px}
+.cheat td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.cheat td:first-child{white-space:nowrap}
+
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;border-radius:22px;max-width:640px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:22px}
+.modal input{font-family:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;margin:6px 0 12px;font-weight:700}
+.cert{border:6px double var(--green);border-radius:18px;padding:26px 20px;text-align:center;background:linear-gradient(180deg,#f3fcf8,#fff)}
+.cert .ct{font-size:13px;letter-spacing:.3em;color:var(--green-d);font-weight:900}
+.cert h2{font-size:32px;margin:6px 0}
+.cert .name{font-size:28px;font-weight:900;border-bottom:2px solid var(--yellow);display:inline-block;padding:4px 18px;margin:10px 0;min-width:200px}
+.cert p{margin:6px 0;color:#4b5774}
+.progressbar{height:12px;background:#eef2f8;border-radius:9px;overflow:hidden;margin:10px 0}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,#20c997,#0ca678)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@media (max-width:980px){
+  .q-body,.work{grid-template-columns:1fr}
+  .q-right{border-left:0;border-top:1px solid var(--line)}
+  .ed-card,.out-card{min-height:auto}
+  .editor{min-height:340px}
+  .console{min-height:200px;max-height:340px}
+}
+@media (max-width:640px){
+  main{padding:12px 12px 30px}
+  .top{padding:10px 12px}
+  .opts{grid-template-columns:1fr}
+  .q-left h2{font-size:22px}
+  .actions{grid-template-columns:1fr}
+}
+@media print{
+  body *{visibility:hidden}
+  #certPrint,#certPrint *{visibility:visible}
+  #certPrint{position:fixed;left:0;top:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 64 64">
+        <ellipse cx="14" cy="44" rx="6" ry="4" fill="#b2f2bb"/>
+        <ellipse cx="46" cy="44" rx="6" ry="4" fill="#b2f2bb"/>
+        <circle cx="53" cy="30" r="7" fill="#b2f2bb"/>
+        <circle cx="55" cy="28" r="1.7" fill="#1e2a45"/>
+        <path d="M8 39c0-12 10-21 22-21s22 9 22 21z" fill="#fff"/>
+        <path d="M14 38c1-8 8-15 16-15s15 7 16 15z" fill="#d3f9d8"/>
+        <path d="M22 38l4-9h8l4 9" fill="none" stroke="#20c997" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">Задание №2. Завершаем проект «Город» <span class="badge">ПРОЕКТ</span></div>
+      <div class="brand-sub">Python Start · Урок 8 · Мини-тест и финальная картина Черепашки</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="quiz">❓ 1. Мини-тест</button>
+    <button data-tab="code">&lt;/&gt; 2. Проект «Город» (<span id="chkCount">0</span>/6)</button>
+  </nav>
+  <div class="stats">
+    <div class="xp" title="Очки опыта">⭐ <span id="xp">0</span> XP</div>
+    <button class="pill" id="certBtn">🏅 Сертификат</button>
+    <button class="ico" id="soundBtn" title="Звук">🔊</button>
+    <button class="ico" id="resetAll" title="Начать всё заново">↺</button>
+  </div>
+</header>
+
+<main>
+  <!-- ====== QUIZ ====== -->
+  <section id="quizView" class="card quiz">
+    <div class="q-head">
+      <div class="q-num" id="qNum">1</div>
+      <div>
+        <div class="q-label" id="qLabel">ВОПРОС 1 ИЗ 4</div>
+        <div class="q-score">Правильных ответов: <span id="qScore">0</span></div>
+      </div>
+      <div class="q-dots" id="qDots"></div>
+      <button class="ghost" id="toCode">&lt;/&gt; Сразу к проекту →</button>
+    </div>
+    <div id="qBody" class="q-body">
+      <div class="q-left">
+        <div class="q-top"><span class="topic" id="qTopic"></span><span class="muted">Выбери один правильный ответ</span></div>
+        <h2 id="qText"></h2>
+        <div class="opts" id="qOpts"></div>
+      </div>
+      <div class="q-right" id="qRight"></div>
+    </div>
+    <div id="qFinish" class="finish hidden"></div>
+  </section>
+
+  <!-- ====== CODE (ЕДИНЫЙ ПРОЕКТ «ГОРОД») ====== -->
+  <section id="codeView" class="hidden">
+    <div class="card m-bar">
+      <button class="taskbtn" id="openTask">📖 Чек-лист и подсказки (<span id="chkCountBar">0</span>/6)</button>
+      <div class="m-title">
+        <b>Финальный проект: Завершаем «Город Черепашки» 🏙️✨</b>
+        <div class="m-goal"><span>Цель:</span> Собери на одном холсте законченный пейзаж города: землю/небо, дом с крышей, многоэтажку, Солнце или Луну и звёзды!</div>
+      </div>
+      <div class="m-tip"><span style="font-size:22px">✅</span><span>Открывай шторку слева, отмечай готовые элементы города и пользуйся подсказками!</span></div>
+    </div>
+
+    <div class="work">
+      <!-- ЛЕВАЯ КОЛОНКА -->
+      <div class="card ed-card">
+        <div class="ed-top">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="file">city.py</span>
+          <span class="muted" style="font-size:13px" id="lineCount">Строк: 0</span>
+          <span class="sp"></span>
+          <button class="small" id="fontMinus" title="Мельче">A−</button>
+          <button class="small" id="fontPlus" title="Крупнее">A+</button>
+          <button class="small" id="resetCode">↺ Сбросить</button>
+        </div>
+        <div class="helpers" id="helpers"><span class="muted">Помощники:</span></div>
+        <div class="editor">
+          <div class="gutter" id="gutter">1</div>
+          <div class="code-wrap">
+            <pre id="hl" aria-hidden="true"></pre>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Код программы"></textarea>
+          </div>
+        </div>
+        <div class="ed-foot"><span>Python 3 (Pyodide · WebAssembly) · Холст 560×320</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — запустить · <kbd>Tab</kbd> — отступ</span></div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА -->
+      <div class="card out-card">
+        <div class="cv-top">
+          <span style="font-weight:900;font-size:12.5px;letter-spacing:.05em">ХОЛСТ ЧЕРЕПАШКИ</span>
+          <span class="sp"></span>
+          <button class="small on" id="gridBtn" title="Координатная сетка"># Сетка</button>
+        </div>
+
+        <div class="stage-wrap" id="stageWrap">
+          <span class="stage-badge" id="coordsBadge">x: 0, y: 0</span>
+          <span class="stage-axis-hint">x: -280..280 · y: -160..160</span>
+          <canvas id="turtleCanvas" width="560" height="320"></canvas>
+        </div>
+
+        <div class="console" id="console"></div>
+
+        <div class="actions">
+          <button class="btn white" id="runBtn">▶ Запустить код</button>
+          <button class="btn green" id="checkBtn">✔ Проверить и завершить ✨</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="side-tab hidden" id="sideTab">📖 ЧЕК-ЛИСТ</button>
+<div class="dr-bg" id="drBg"></div>
+<aside class="drawer" id="drawer" aria-label="Задание и чек-лист">
+  <div class="dr-head"><b>🏙️ Задание и чек-лист «Город»</b><button class="ico" id="drClose" title="Закрыть">✕</button></div>
+  <div class="dr-body">
+    <p class="story">Твой главный архитектурный шедевр! Объедини на одном холсте всё, чему ты научился в Черепашке: дневной или ночной город, дома, небесные светила и звёзды. Отмечай галочками элементы по мере того, как они появятся на экране!</p>
+
+    <h4>✅ Чек-лист самопроверки (с подсказками)</h4>
+    <div class="chk-list" id="chkList"></div>
+
+    <h4>📚 Шпаргалка по Черепашке</h4>
+    <table class="cheat">
+      <tr><td><code>bgcolor("midnightblue")</code></td><td>задать цвет фона всего холста</td></tr>
+      <tr><td><code>pensize(50)</code></td><td>толстая кисть (для полосы травы или неба)</td></tr>
+      <tr><td><code>circle(30)</code></td><td>нарисовать круг радиусом 30</td></tr>
+      <tr><td><code>right(144)</code></td><td>угол поворота для 5-конечной звезды</td></tr>
+      <tr><td><code>left(120)</code></td><td>угол поворота для треугольной крыши</td></tr>
+      <tr><td><code>begin_fill()</code> / <code>end_fill()</code></td><td>закрасить нарисованную фигуру</td></tr>
+      <tr><td><code>penup()</code> / <code>pendown()</code></td><td>поднять / опустить перо при переходе</td></tr>
+      <tr><td><code>goto(x, y)</code></td><td>перейти в нужную точку на холсте</td></tr>
+    </table>
+  </div>
+</aside>
+
+<div class="modal-bg hidden" id="certModal">
+  <div class="modal"><div id="certContent"></div></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   PYODIDE WORKER (TURTLE + RANDOM + TIME)
+   ===================================================================== */
+const PYODIDE_VERSION = 'v0.29.5';
+const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
+const RUN_LIMIT_MS = 10000;
+
+let worker = null, workerUrl = null, msgId = 0;
+const pendingRuns = new Map();
+let readyPromise = null, readyResolve = null, readyReject = null;
+
+const WORKER_CODE = `
+var pyodide = null, loading = null;
+var currentId = 0, queue = [], turtleCmds = [];
+function post(m){ self.postMessage(m); }
+function onOut(s){ post({ cmd:'out', id:currentId, text:s + '\\n' }); }
+self.onmessage = function(e){
+  var d = e.data;
+  if (d.cmd === 'init'){
+    if (!loading){
+      try { importScripts(d.base + 'pyodide.js'); }
+      catch (err) { post({ cmd:'initError', message:String((err && err.message) || err) }); return; }
+      loading = loadPyodide({ indexURL:d.base }).then(function(p){
+        pyodide = p; post({ cmd:'ready' });
+      }, function(err){
+        post({ cmd:'initError', message:String((err && err.message) || err) });
+      });
+    }
+    return;
+  }
+  if (d.cmd === 'run'){
+    currentId = d.id; queue = (d.inputs || []).slice(); turtleCmds = [];
+    loading.then(function(){
+      pyodide.setStdout({ batched:onOut });
+      pyodide.setStderr({ batched:onOut });
+      pyodide.globals.set('__trainer_has_input', function(){ return queue.length > 0; });
+      pyodide.globals.set('__trainer_get_input', function(){ return queue.shift(); });
+      pyodide.globals.set('__trainer_interactive', d.interactive ? 1 : 0);
+      pyodide.globals.set('__trainer_emit_turtle', function(op, a, b){
+        turtleCmds.push([op, a === undefined ? null : a, b === undefined ? null : b]);
+      });
+      if (!pyodide.globals.get('__trainer_patched')){
+        pyodide.runPython(d.patch);
+        pyodide.globals.set('__trainer_patched', true);
+      }
+      pyodide.runPython('__reset_trainer_env()');
+      pyodide.runPythonAsync(d.code).then(function(){
+        post({ cmd:'done', id:d.id, error:null, needInput:null, turtle:turtleCmds });
+      }, function(err){
+        var msg = String((err && err.message) || err);
+        var m = /__NeedInput: ([\\s\\S]*)$/.exec(msg);
+        if (m) post({ cmd:'done', id:d.id, error:null, needInput:m[1].replace(/\\n+$/,''), turtle:turtleCmds });
+        else post({ cmd:'done', id:d.id, error:msg, needInput:null, turtle:turtleCmds });
+      });
+    });
+  }
+};
+`;
+
+const PYTHON_ENV_PATCH = `
+import builtins as __tb, sys, types, math, random, time
+
+class __NeedInput(Exception): pass
+def __trainer_input(prompt=''):
+    if not __trainer_has_input():
+        if __trainer_interactive: raise __NeedInput(str(prompt))
+        raise EOFError('Ожидался ввод через input().')
+    return __trainer_get_input(str(prompt))
+__tb.input = __trainer_input
+
+__t_state = {'x':0.0, 'y':0.0, 'deg':0.0, 'down':True, 'pen':'#1e2a45', 'fill':'#1e2a45', 'width':3.0, 'vis':True}
+def __reset_trainer_env():
+    __t_state.update({'x':0.0, 'y':0.0, 'deg':0.0, 'down':True, 'pen':'#1e2a45', 'fill':'#1e2a45', 'width':3.0, 'vis':True})
+
+tm = types.ModuleType('turtle')
+def _num(v, fn):
+    if not isinstance(v, (int, float)) or isinstance(v, bool): raise TypeError(f"В {fn}() нужно число.")
+    return float(v)
+def forward(d):
+    d = _num(d, 'forward'); r = math.radians(__t_state['deg'])
+    __t_state['x'] += math.cos(r) * d; __t_state['y'] += math.sin(r) * d
+    __trainer_emit_turtle('move', __t_state['x'], __t_state['y'])
+def backward(d): forward(-_num(d, 'backward'))
+def right(a): __t_state['deg'] -= _num(a, 'right'); __trainer_emit_turtle('turn', __t_state['deg'], None)
+def left(a): __t_state['deg'] += _num(a, 'left'); __trainer_emit_turtle('turn', __t_state['deg'], None)
+def goto(x, y=None):
+    if isinstance(x, (tuple, list)) and y is None: x, y = x[0], x[1]
+    __t_state['x'], __t_state['y'] = _num(x, 'goto'), _num(y, 'goto')
+    __trainer_emit_turtle('goto', __t_state['x'], __t_state['y'])
+def penup(): __t_state['down'] = False; __trainer_emit_turtle('pen', 0, None)
+def pendown(): __t_state['down'] = True; __trainer_emit_turtle('pen', 1, None)
+def pensize(w): __t_state['width'] = max(1.0, _num(w, 'pensize')); __trainer_emit_turtle('width', __t_state['width'], None)
+def color(*args):
+    p = str(args[0]); f = str(args[1]) if len(args) > 1 else p
+    __t_state['pen'], __t_state['fill'] = p, f
+    __trainer_emit_turtle('color', p, f)
+def pencolor(c): __t_state['pen'] = str(c); __trainer_emit_turtle('color', str(c), __t_state['fill'])
+def fillcolor(c): __t_state['fill'] = str(c); __trainer_emit_turtle('color', __t_state['pen'], str(c))
+def begin_fill(): __trainer_emit_turtle('begin_fill', None, None)
+def end_fill(): __trainer_emit_turtle('end_fill', None, None)
+def circle(radius, extent=360, steps=None):
+    radius = _num(radius, 'circle'); extent = _num(extent, 'circle')
+    n = int(steps) if steps else max(16, min(48, int(abs(extent) / 8) + 10))
+    step_ang = extent / n
+    step_len = 2.0 * abs(radius) * math.sin(math.radians(abs(step_ang) / 2.0))
+    if extent < 0: step_len = -step_len
+    sign = 1.0 if radius >= 0 else -1.0
+    for _ in range(n):
+        left(sign * step_ang / 2.0); forward(step_len); left(sign * step_ang / 2.0)
+def speed(s=5): pass
+def hideturtle(): __trainer_emit_turtle('vis', 0, None)
+def showturtle(): __trainer_emit_turtle('vis', 1, None)
+def bgcolor(c): __trainer_emit_turtle('bg', str(c), None)
+def clear(): __reset_trainer_env(); __trainer_emit_turtle('clear', None, None)
+def done(): pass
+
+for _k, _v in {
+    'forward':forward,'fd':forward,'backward':backward,'bk':backward,'right':right,'rt':right,'left':left,'lt':left,
+    'goto':goto,'penup':penup,'pu':penup,'pendown':pendown,'pd':pendown,'pensize':pensize,'width':pensize,
+    'color':color,'pencolor':pencolor,'fillcolor':fillcolor,'begin_fill':begin_fill,'end_fill':end_fill,
+    'circle':circle,'speed':speed,'hideturtle':hideturtle,'ht':hideturtle,'showturtle':showturtle,'bgcolor':bgcolor,'clear':clear,'done':done
+}.items(): setattr(tm, _k, _v)
+sys.modules['turtle'] = tm
+`;
+
+function ensureWorker(){
+  if (worker) return worker;
+  if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([WORKER_CODE], { type:'text/javascript' }));
+  worker = new Worker(workerUrl);
+  worker.onmessage = e => {
+    const d = e.data;
+    if (d.cmd === 'out') { const h = pendingRuns.get(d.id); if (h) h.out += d.text; return; }
+    if (d.cmd === 'done') {
+      const h = pendingRuns.get(d.id);
+      if (h) {
+        pendingRuns.delete(d.id); clearTimeout(h.timer);
+        h.resolve({ output:h.out, error:d.error ? parsePyError({ message:d.error }) : null, needInput:d.needInput || null, turtle:d.turtle || [] });
+      }
+      return;
+    }
+    if (d.cmd === 'ready') { if (readyResolve) readyResolve(); return; }
+    if (d.cmd === 'initError') { if (readyReject) readyReject(new Error(d.message)); killWorker(); }
+  };
+  worker.onerror = e => { killWorker(); if (readyReject) readyReject(new Error(e.message || 'Ошибка worker')); };
+  return worker;
+}
+function killWorker(){
+  if (worker) { worker.terminate(); worker = null; }
+  readyPromise = null;
+  for (const [, h] of pendingRuns) { clearTimeout(h.timer); h.resolve({ output:h.out, error:{ type:'Stopped', message:'', line:null }, needInput:null, turtle:[] }); }
+  pendingRuns.clear();
+}
+function ensureReady(){
+  if (!readyPromise) readyPromise = new Promise((res, rej) => { readyResolve = res; readyReject = rej; ensureWorker().postMessage({ cmd:'init', base:PYODIDE_BASE }); });
+  return readyPromise;
+}
+</script>
+
+<script>
+const $ = s => document.querySelector(s);
+const canvas = $('#turtleCanvas'), ctx = canvas.getContext('2d');
+let showGrid = true, lastTurtleCmds = [], animFrame = 0;
+
+function drawGrid(bgColor){
+  const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+  ctx.fillStyle = bgColor || '#ffffff'; ctx.fillRect(0, 0, w, h);
+  if (!showGrid) return;
+  const isDark = bgColor && bgColor !== '#ffffff' && bgColor !== 'white';
+  ctx.save();
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,.08)' : '#f1f5f9'; ctx.lineWidth = 1;
+  for (let x = cx % 40; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = cy % 40; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,.2)' : '#cbd5e1';
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+  ctx.restore();
+}
+
+function drawTurtleSprite(x, y, deg){
+  const cx = canvas.width / 2 + x, cy = canvas.height / 2 - y;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-deg * Math.PI / 180);
+  ctx.fillStyle = '#63e6be';
+  [[-6,-9],[6,-9],[-6,9],[6,9]].forEach(([lx,ly]) => { ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, Math.PI * 2); ctx.fill(); });
+  ctx.beginPath(); ctx.arc(11, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#12b886'; ctx.strokeStyle = '#087f5b'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function renderTurtleSnapshot(cmds, limit){
+  const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+  let x = 0, y = 0, deg = 0, down = true, pen = '#1e2a45', fill = '#1e2a45', width = 3, vis = true, bg = '#ffffff';
+  let filling = false, fillPts = [];
+  const upto = limit == null ? cmds.length : Math.min(limit, cmds.length);
+  for (let i = 0; i < upto; i++) { if (cmds[i][0] === 'bg') bg = cmds[i][1]; }
+  drawGrid(bg);
+  for (let i = 0; i < upto; i++) {
+    const [op, a, b] = cmds[i];
+    if (op === 'clear') { x = 0; y = 0; deg = 0; down = true; filling = false; fillPts = []; drawGrid(bg); }
+    else if (op === 'color') { pen = a; fill = b || a; }
+    else if (op === 'width') width = a;
+    else if (op === 'pen') down = !!a;
+    else if (op === 'vis') vis = !!a;
+    else if (op === 'turn') deg = a;
+    else if (op === 'begin_fill') { filling = true; fillPts = [[cx + x, cy - y]]; }
+    else if (op === 'end_fill') {
+      if (filling && fillPts.length > 2) {
+        ctx.save(); ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(fillPts[0][0], fillPts[0][1]);
+        for (let k = 1; k < fillPts.length; k++) ctx.lineTo(fillPts[k][0], fillPts[k][1]);
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      filling = false; fillPts = [];
+    } else if (op === 'move' || op === 'goto') {
+      if (down) {
+        ctx.save(); ctx.strokeStyle = pen; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(cx + x, cy - y); ctx.lineTo(cx + a, cy - b); ctx.stroke(); ctx.restore();
+      }
+      x = a; y = b;
+      if (filling) fillPts.push([cx + x, cy - y]);
+    }
+  }
+  if (vis) drawTurtleSprite(x, y, deg);
+  $('#coordsBadge').textContent = `x: ${Math.round(x)}, y: ${Math.round(y)}`;
+}
+
+async function animateTurtle(cmds, instant){
+  cancelAnimationFrame(animFrame);
+  lastTurtleCmds = cmds || [];
+  if (!lastTurtleCmds.length || instant) { renderTurtleSnapshot(lastTurtleCmds, null); return; }
+  return new Promise(resolve => {
+    let idx = 0, step = Math.max(1, Math.ceil(lastTurtleCmds.length / 45));
+    function frame(){
+      idx += step; renderTurtleSnapshot(lastTurtleCmds, idx);
+      if (idx < lastTurtleCmds.length) animFrame = requestAnimationFrame(frame); else resolve();
+    }
+    animFrame = requestAnimationFrame(frame);
+  });
+}
+
+function analyzeTurtle(cmds){
+  let x = 0, y = 0, down = true, filling = false, curFill = [];
+  const segments = [], fills = [];
+  for (const [op, a, b] of (cmds || [])) {
+    if (op === 'pen') down = !!a;
+    else if (op === 'begin_fill') { filling = true; curFill = [[x, y]]; }
+    else if (op === 'end_fill') {
+      if (filling && curFill.length >= 3) fills.push(curFill.slice());
+      filling = false; curFill = [];
+    } else if (op === 'move' || op === 'goto') {
+      if (down && Math.hypot(a - x, b - y) > 0.5) segments.push([x, y, a, b]);
+      x = a; y = b;
+      if (filling) curFill.push([x, y]);
+    }
+  }
+  return { segments, fills };
+}
+
+/* =====================================================================
+   МИНИ-ТЕСТ (4 ВОПРОСА) И ЧЕК-ЛИСТ ПРОЕКТА В ШТОРКЕ
+   ===================================================================== */
+const QUIZ = [
+  {
+    topic:'Круглые светила',
+    q:'Какая команда Черепашки рисует круг для Солнца или Луны?',
+    a:['circle(30)','round(30)','square(30)','forward(30)'],
+    ok:0,
+    ex:'Команда circle(радиус) рисует окружность. А если обернуть её в begin_fill() и end_fill(), получится яркое закрашенное Солнце!'
+  },
+  {
+    topic:'Крыша дома',
+    q:'На какой угол нужно поворачивать Черепашку в цикле for i in range(3):, чтобы получилась треугольная крыша?',
+    a:['90 градусов','120 градусов','144 градуса','60 градусов'],
+    ok:1,
+    ex:'У равностороннего треугольника 3 стороны, поэтому внешний угол поворота равен 360 / 3 = 120 градусов!'
+  },
+  {
+    topic:'Пятиконечная звезда',
+    q:'Какой угол поворота нужен в цикле for i in range(5): для рисования пятиконечной звезды?',
+    a:['72 градуса','90 градусов','144 градуса','180 градусов'],
+    ok:2,
+    ex:'Для пятиконечной звезды Черепашка поворачивает на острый угол 144 градуса ровно 5 раз!'
+  },
+  {
+    topic:'Полумесяц Луны',
+    q:'Как проще всего нарисовать полумесяц Луны на ночном небе?',
+    a:['Нарисовать жёлтый круг, а поверх него со сдвигом — круг цвета неба','Нарисовать 100 маленьких квадратов','Использовать только команду right(144)','Сделать pensize(1)'],
+    ok:0,
+    ex:'Отличный дизайнерский трюк: рисуем жёлтый круг, чуть сдвигаемся в сторону и рисуем второй круг точно такого же цвета, как ночной фон!'
+  }
+];
+
+const CHECKLIST = [
+  {
+    id:'bg_grass',
+    title:'🌿 Небо и зелёная трава внизу экрана',
+    desc:'Задай фон неба (bgcolor) и проведи широкую зелёную линию травы по нижнему краю.',
+    hintText:'После широкой линии травы не забудь вернуть тонкое перо pensize(3)!',
+    hintCode:`bgcolor('midnightblue')\ncolor('limegreen')\npensize(50)\npenup()\ngoto(-280, -140)\npendown()\nforward(560)\npensize(3)`
+  },
+  {
+    id:'house',
+    title:'🏠 Уютный дом с крышей и заливкой',
+    desc:'Нарисуй квадратные стены (4 × 90°) и треугольную крышу сверху (3 × 120°) с заливкой.',
+    hintText:'Если стены рисовать поворотом right(90), Черепашка вернётся в верхний угол — удобно для крыши!',
+    hintCode:`color('mediumpurple')\nbegin_fill()\nfor i in range(4):\n    forward(75)\n    right(90)\nend_fill()\ncolor('hotpink')\nbegin_fill()\nfor i in range(3):\n    forward(75)\n    left(120)\nend_fill()`
+  },
+  {
+    id:'tower',
+    title:'🏢 Многоэтажка из этажей в цикле',
+    desc:'Возведи башню минимум из 3 закрашенных этажей-квадратов друг над другом.',
+    hintText:'После каждого квадрата поднимайся вверх: left(90), forward(50), right(90).',
+    hintCode:`color('darkslateblue', 'gold')\nfor floor in range(3):\n    begin_fill()\n    for side in range(4):\n        forward(50)\n        left(90)\n    end_fill()\n    left(90)\n    forward(50)\n    right(90)`
+  },
+  {
+    id:'sun',
+    title:'☀️ Яркое Солнце (для дневного города)',
+    desc:'Нарисуй закрашенный жёлтый или золотой круг в верхней части холста.',
+    hintText:'Перейди в верхний угол через penup() и goto(160, 75), затем нарисуй круг.',
+    hintCode:`color('gold')\nbegin_fill()\ncircle(32)\nend_fill()`
+  },
+  {
+    id:'moon',
+    title:'🌙 Ночной полумесяц Луны',
+    desc:'Нарисуй жёлтый круг, а поверх него со сдвигом — второй круг цвета ночного неба.',
+    hintText:'Сдвинь второй круг чуть вправо и вверх (например, на +14 по X и +8 по Y).',
+    hintCode:`penup()\ngoto(150, 60)\npendown()\ncolor('gold')\nbegin_fill()\ncircle(32)\nend_fill()\npenup()\ngoto(164, 68)\npendown()\ncolor('midnightblue')\nbegin_fill()\ncircle(29)\nend_fill()`
+  },
+  {
+    id:'stars',
+    title:'⭐ Пятиконечные звёзды на небе',
+    desc:'Зажги одну или несколько звёзд циклом for i in range(5): с поворотом 144°.',
+    hintText:'Для красивой звезды используй острый поворот right(144).',
+    hintCode:`color('yellow')\nbegin_fill()\nfor i in range(5):\n    forward(35)\n    right(144)\nend_fill()`
+  }
+];
+
+const STARTER_CODE = `from turtle import *
+
+bgcolor('midnightblue')
+
+# Собери свой финальный проект «Город»:
+# Открой слева «📖 Чек-лист и подсказки», чтобы ничего не забыть!
+`;
+
+const HELPERS = ['bgcolor(','pensize(50)','pensize(3)','penup()','pendown()','goto(','color(','begin_fill()','end_fill()','circle(','for i in range(','forward(','left(','right('];
+const XP_PROJECT = 50, XP_QUIZ = 5;
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function parsePyError(e){
+  const raw = String((e && e.message) || e), lines = raw.replace(/\s+$/, '').split('\n'), last = (lines[lines.length - 1] || '').trim();
+  const tm = /^([A-Za-z_][\w.]*?(?:Error|Interrupt|Exception|Exit))\s*:?\s*(.*)$/.exec(last);
+  let line = null; const m = [...raw.matchAll(/line (\d+)/g)]; if (m.length) line = +m[m.length - 1][1];
+  return { type: tm ? tm[1].split('.').pop() : 'Error', message: tm ? tm[2] : last, line };
+}
+async function runPy(code){
+  try { await ensureReady(); }
+  catch (e) { return { output:'', error:{ message:'Движок Python не загрузился. Проверь интернет.' }, turtle:[] }; }
+  const id = ++msgId;
+  return new Promise(resolve => {
+    const h = { out:'', resolve, timer:0 };
+    h.timer = setTimeout(() => { pendingRuns.delete(id); killWorker(); resolve({ output:h.out, error:{ type:'KeyboardInterrupt', message:'Программа выполнялась слишком долго.', line:null }, turtle:[] }); }, RUN_LIMIT_MS);
+    pendingRuns.set(id, h);
+    ensureWorker().postMessage({ cmd:'run', id, code, inputs:[], interactive:false, patch:PYTHON_ENV_PATCH });
+  });
+}
+
+const KEY = 'py_start_lesson8_task2_city_v2';
+function defaults(){ return {tab:'quiz', xp:0, projectDone:false, code:STARTER_CODE, checks:{}, quiz:{idx:0, answers:{}}, muted:false, font:15, name:''}; }
+let state = defaults();
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) state = Object.assign(defaults(), s); } catch(e) {}
+let saveTimer = 0;
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(()=>{ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }, 150); }
+
+const ta = $('#code'), hl = $('#hl'), gutter = $('#gutter'), con = $('#console');
+const KW = new Set(['from','import','for','in','range','if','elif','else','while','True','False','and','or','not','print']);
+const FN = new Set(['forward','fd','backward','bk','right','rt','left','lt','goto','penup','pu','pendown','pd','color','pencolor','fillcolor','begin_fill','end_fill','pensize','width','circle','bgcolor','hideturtle','done']);
+let errLine = null;
+
+function highlightLine(src){
+  const re = /(#.*$)|("[^"]*"?|'[^']*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_Ѐ-ӿ][\wЀ-ӿ]*)|([\s\S])/g;
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="t-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="t-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="t-num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (KW.has(w)) out += `<span class="t-kw">${w}</span>`;
+      else if (FN.has(w)) out += `<span class="t-fn">${w}</span>`;
+      else if (next) out += `<span class="t-call">${esc(w)}</span>`;
+      else out += esc(w);
+    } else out += esc(m[5]);
+  }
+  return out;
+}
+function refreshEditor(){
+  const lines = ta.value.split('\n');
+  hl.innerHTML = lines.map((l, i) => i + 1 === errLine ? `<span class="errline">${highlightLine(l) || '​'}</span>` : highlightLine(l)).join('\n') + '\n';
+  gutter.innerHTML = lines.map((_, i) => i + 1 === errLine ? `<span class="e">${i + 1}</span>` : String(i + 1)).join('\n') + '\n';
+  $('#lineCount').textContent = 'Строк: ' + lines.length; syncScroll();
+}
+function syncScroll(){ hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; gutter.scrollTop = ta.scrollTop; }
+function insertText(text){
+  ta.focus();
+  if (!document.execCommand || !document.execCommand('insertText', false, text)) {
+    const s = ta.selectionStart; ta.setRangeText(text, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input'));
+  }
+}
+ta.addEventListener('input', () => { errLine = null; refreshEditor(); state.code = ta.value; save(); });
+ta.addEventListener('scroll', syncScroll);
+ta.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doRun(false); return; }
+  if (e.key === 'Tab') { e.preventDefault(); insertText('    '); return; }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s);
+    let ind = /^\s*/.exec(line)[0]; if (/:\s*(#.*)?$/.test(line)) ind += '    ';
+    insertText('\n' + ind);
+  }
+});
+
+function renderHelpers(){
+  const box = $('#helpers'); box.innerHTML = '<span class="muted">Помощники:</span>';
+  HELPERS.forEach(h => {
+    const b = document.createElement('button'); b.className = 'hchip'; b.textContent = h;
+    b.onclick = () => insertText(h.endsWith(':') ? h + '\n    ' : h);
+    box.appendChild(b);
+  });
+}
+function setFont(px){ state.font = Math.max(12, Math.min(22, px)); document.documentElement.style.setProperty('--code-size', state.font + 'px'); refreshEditor(); save(); }
+$('#fontMinus').onclick = () => setFont(state.font - 1);
+$('#fontPlus').onclick = () => setFont(state.font + 1);
+$('#resetCode').onclick = () => { if (!confirm('Вернуть начальный шаблон кода?')) return; ta.value = STARTER_CODE; state.code = STARTER_CODE; errLine = null; refreshEditor(); save(); animateTurtle([], true); conPlaceholder(); };
+$('#gridBtn').onclick = () => { showGrid = !showGrid; $('#gridBtn').classList.toggle('on', showGrid); renderTurtleSnapshot(lastTurtleCmds, null); };
+
+/* ---------- шторка с интерактивным чек-листом ---------- */
+function renderChecklist(){
+  const box = $('#chkList');
+  box.innerHTML = CHECKLIST.map(item => {
+    const done = !!state.checks[item.id];
+    return `
+    <div class="chk-item ${done ? 'done' : ''}">
+      <label class="chk-label">
+        <input type="checkbox" data-chk="${item.id}" ${done ? 'checked' : ''}>
+        <span>${item.title}</span>
+      </label>
+      <div class="chk-desc">${item.desc}</div>
+      <details class="chk-hint">
+        <summary>💡 Подсказка</summary>
+        <div class="hint-txt">${item.hintText}</div>
+        <pre>${esc(item.hintCode)}</pre>
+      </details>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('input[data-chk]').forEach(inp => {
+    inp.onchange = () => {
+      state.checks[inp.dataset.chk] = inp.checked;
+      save();
+      renderChecklist();
+      updateHeader();
+      if (inp.checked) beep('click');
+    };
+  });
+}
+
+function openDrawer(){ renderChecklist(); $('#drawer').classList.add('on'); $('#drBg').classList.add('on'); }
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#drBg').classList.remove('on'); }
+window.openDrawer = openDrawer;
+$('#openTask').onclick = openDrawer; $('#sideTab').onclick = openDrawer; $('#drClose').onclick = closeDrawer; $('#drBg').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); $('#certModal').classList.add('hidden'); } });
+
+const MASCOT = (size = 64) => `<svg class="mascot" width="${size}" height="${size}" viewBox="0 0 64 64"><ellipse cx="13" cy="46" rx="6" ry="4" fill="#8ce99a"/><ellipse cx="47" cy="46" rx="6" ry="4" fill="#8ce99a"/><circle cx="53" cy="30" r="8" fill="#8ce99a"/><circle cx="55" cy="28" r="2" fill="#1e2a45"/><path d="M50 33q3 2 6 0" stroke="#1e2a45" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M6 41c0-13 11-22 24-22s24 9 24 22z" fill="#20c997"/><path d="M13 40c1-8 8-14 17-14s16 6 17 14z" fill="#0ca678"/></svg>`;
+function conPlaceholder(){ con.innerHTML = `<div class="placeholder">${MASCOT(46)}<div>Нажми «<b style="color:var(--blue)">▶ Запустить код</b>», чтобы увидеть рисунок города на холсте! Открой «<b>📖 Чек-лист и подсказки</b>» слева для плана стройки.</div></div>`; }
+function conAdd(html){ const d = document.createElement('div'); d.innerHTML = html; con.appendChild(d); con.scrollTop = con.scrollHeight; return d; }
+
+let busy = false;
+async function doRun(isCheck){
+  if (busy) return; busy = true; $('#runBtn').disabled = true; $('#checkBtn').disabled = true;
+  const code = ta.value; state.code = code; save();
+  await animateTurtle([], true); con.innerHTML = '<div class="c-line c-info">Рисую город…</div>';
+  try {
+    const res = await runPy(code);
+    con.innerHTML = '';
+    if (res.output) conAdd(`<div class="c-line">${esc(res.output.replace(/\n$/, ''))}</div>`);
+    await animateTurtle(res.turtle, isCheck);
+    if (res.error) {
+      errLine = res.error.line; refreshEditor();
+      conAdd(`<div class="c-err"><b>Ошибка${res.error.line ? ' в строке ' + res.error.line : ''}</b><div>${esc(res.error.message)}</div></div>`);
+      beep('bad');
+    } else {
+      errLine = null; refreshEditor();
+      const info = analyzeTurtle(res.turtle);
+      const ready = info.fills.length >= 2 && info.segments.length >= 8;
+      if (!isCheck) {
+        conAdd('<div class="c-line c-ok">✓ Картина отрисована! Проверь пункты в шторке «📖 Чек-лист» и нажми «Проверить и завершить».</div>');
+      } else if (ready) {
+        const first = !state.projectDone;
+        if (first) { state.projectDone = true; state.xp += XP_PROJECT; save(); updateHeader(); }
+        conAdd(`<div class="fb good">${MASCOT(52)}<div><h4>🎉 Проект «Город» завершён!${first ? ` +${XP_PROJECT} XP` : ''}</h4><p>Отличная работа архитектора! Теперь ты можешь открыть свой сертификат.</p><button class="btn green" onclick="openCert()">🏅 Получить сертификат</button></div></div>`);
+        confetti(); beep('good');
+      } else {
+        conAdd(`<div class="selfcheck"><b>🏙️ Город пока только строится!</b><p style="margin:6px 0">Добавь на холст минимум пару закрашенных фигур (дом, многоэтажку, Луну/Солнце или звёзды) — загляни в <b>📖 Чек-лист и подсказки</b> слева!</p><button class="small" onclick="openDrawer()">📖 Открыть чек-лист и подсказки</button></div>`);
+        beep('bad');
+      }
+    }
+  } finally { busy = false; $('#runBtn').disabled = false; $('#checkBtn').disabled = false; }
+}
+$('#runBtn').onclick = () => doRun(false);
+$('#checkBtn').onclick = () => doRun(true);
+
+function quizScore(){ return QUIZ.reduce((s, q, i) => s + (state.quiz.answers[i] === q.ok ? 1 : 0), 0); }
+function renderQuiz(){
+  const Q = state.quiz, n = QUIZ.length;
+  $('#qScore').textContent = quizScore();
+  $('#qDots').innerHTML = QUIZ.map((q, i) => `<i class="${Q.answers[i] == null ? (i === Q.idx && !Q.finished ? 'cur' : '') : (Q.answers[i] === q.ok ? 'ok' : 'bad')}"></i>`).join('');
+  if (Q.finished) {
+    $('#qBody').classList.add('hidden'); $('#qFinish').classList.remove('hidden');
+    $('#qNum').textContent = '✓'; $('#qLabel').textContent = 'МИНИ-ТЕСТ ПРОЙДЕН';
+    $('#qFinish').innerHTML = `${MASCOT(90)}<h2>Готов к финалу стройки!</h2><div class="big">${quizScore()} / ${n}</div>
+      <button class="btn green" id="qGo">Перейти к проекту «Город» →</button>`;
+    $('#qGo').onclick = () => setTab('code'); return;
+  }
+  $('#qBody').classList.remove('hidden'); $('#qFinish').classList.add('hidden');
+  const i = Q.idx, q = QUIZ[i], a = Q.answers[i];
+  $('#qNum').textContent = i + 1; $('#qLabel').textContent = `ВОПРОС ${i + 1} ИЗ ${n}`;
+  $('#qTopic').textContent = '🏙️ ' + q.topic; $('#qText').textContent = q.q;
+  $('#qOpts').innerHTML = q.a.map((t, k) => `<button class="opt ${a != null ? (k === q.ok ? 'ok' : k === a ? 'bad' : '') : ''}" data-k="${k}" ${a != null ? 'disabled' : ''}><span class="let">${'ABCD'[k]}</span><span>${esc(t)}</span></button>`).join('');
+  $('#qOpts').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (Q.answers[i] != null) return; Q.answers[i] = +b.dataset.k;
+    if (+b.dataset.k === q.ok) { state.xp += XP_QUIZ; updateHeader(); beep('good'); } else beep('bad');
+    save(); renderQuiz();
+  });
+  $('#qRight').innerHTML = a == null ? `${MASCOT(90)}<h3>Выбери ответ</h3>` : `<div style="font-size:52px">${a === q.ok ? '🎉' : '💡'}</div><h3>${a === q.ok ? 'Верно!' : 'Запомни:'}</h3><p>${esc(q.ex)}</p><button class="btn green" id="qNext">${i + 1 < n ? 'Дальше →' : 'К проекту ✓'}</button>`;
+  if ($('#qNext')) $('#qNext').onclick = () => { if (i + 1 < n) Q.idx++; else Q.finished = true; save(); renderQuiz(); };
+}
+$('#toCode').onclick = () => setTab('code');
+
+function setTab(tab){
+  state.tab = tab; save();
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#quizView').classList.toggle('hidden', tab !== 'quiz');
+  $('#codeView').classList.toggle('hidden', tab !== 'code');
+  $('#sideTab').classList.toggle('hidden', tab !== 'code');
+  if (tab === 'code') renderTurtleSnapshot(lastTurtleCmds, null); else renderQuiz();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+function updateHeader(){
+  const checked = CHECKLIST.filter(c => state.checks[c.id]).length;
+  $('#xp').textContent = state.xp;
+  $('#chkCount').textContent = checked;
+  $('#chkCountBar').textContent = checked;
+  $('#soundBtn').textContent = state.muted ? '🔇' : '🔊';
+}
+$('#soundBtn').onclick = () => { state.muted = !state.muted; save(); updateHeader(); };
+$('#resetAll').onclick = () => { if (!confirm('Сбросить прогресс?')) return; state = defaults(); localStorage.removeItem(KEY); init(); };
+
+let actx = null;
+function beep(kind){
+  if (state.muted) return;
+  const seq = {good:[[523,.1],[659,.1],[784,.18]], bad:[[330,.12],[247,.2]], click:[[880,.04]]}[kind];
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); let t = actx.currentTime;
+    seq.forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.03); t += d * 0.85; });
+  } catch(e){}
+}
+function confetti(){
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#20c997','#ffc53d','#7c4dff','#ff6b6b','#4dabf7'];
+  const ps = Array.from({length:130}, () => ({x:innerWidth/2, y:innerHeight/3, vx:(Math.random()-.5)*15, vy:-Math.random()*12-3, s:Math.random()*8+5, c:cols[Math.floor(Math.random()*cols.length)], r:Math.random()*6, vr:(Math.random()-.5)*.4}));
+  let f = 0; (function tick(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p => { p.vy+=.32; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); }); if (++f<160) requestAnimationFrame(tick); else x.clearRect(0,0,c.width,c.height); })();
+}
+function openCert(){
+  const M = $('#certContent');
+  if (!state.projectDone) {
+    const checked = CHECKLIST.filter(c => state.checks[c.id]).length;
+    M.innerHTML = `<h3>🏅 Сертификат</h3><p>Нарисуй свой город на холсте и нажми «✔ Проверить и завершить», чтобы получить сертификат!</p>
+      <div class="progressbar"><i style="width:${checked/CHECKLIST.length*100}%"></i></div><p>Отмечено в чек-листе: <b>${checked} из ${CHECKLIST.length}</b></p>
+      <div style="text-align:right"><button class="btn green" id="certClose">Продолжить</button></div>`;
+  } else {
+    M.innerHTML = `<h3>🏅 Твой сертификат</h3><input id="certName" maxlength="40" placeholder="Имя и фамилия" value="${esc(state.name||'')}">
+      <div class="cert" id="certPrint"><div class="ct">СЕРТИФИКАТ</div><div style="margin:8px 0">${MASCOT(70)}</div><p>подтверждает, что</p><div class="name" id="certNameOut">${esc(state.name||'______________')}</div><p>завершил(а) проект <b>«Город Черепашки»</b> · Урок 8 · Python Start</p><h2>⭐ ${state.xp} XP</h2></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn white" id="certClose">Закрыть</button><button class="btn green" id="certPrintBtn">🖨️ Распечатать</button></div>`;
+    $('#certName').oninput = e => { state.name = e.target.value; save(); $('#certNameOut').textContent = state.name || '______________'; };
+    $('#certPrintBtn').onclick = () => window.print(); confetti();
+  }
+  $('#certClose').onclick = () => $('#certModal').classList.add('hidden');
+  $('#certModal').classList.remove('hidden');
+}
+window.openCert = openCert; $('#certBtn').onclick = openCert; $('#certModal').onclick = e => { if (e.target.id === 'certModal') $('#certModal').classList.add('hidden'); };
+
+async function init(){
+  setFont(state.font);
+  ta.value = state.code != null ? state.code : STARTER_CODE;
+  refreshEditor(); renderHelpers(); renderChecklist(); updateHeader();
+  setTab(state.tab); renderQuiz(); conPlaceholder();
+  conAdd('<div class="c-line c-info">Загружаю Python 3 и холст Черепашки…</div>');
+  try { await ensureReady(); conAdd('<div class="c-line c-ok">Python 3 и Черепашка готовы! 🏙️🌙</div>'); }
+  catch(e) { conAdd(`<div class="c-err"><b>Ошибка загрузки</b><div>${esc(e.message)}</div></div>`); }
+}
+init();
+</script>
+</body>
+</html>
